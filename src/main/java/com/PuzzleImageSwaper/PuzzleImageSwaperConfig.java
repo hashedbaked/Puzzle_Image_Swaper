@@ -79,4 +79,15 @@ public interface PuzzleImageSwaperConfig extends Config
 	{
 		return "";
 	}
+
+	@ConfigItem(
+			keyName = "theatreImagePath",
+			name = "Theatre image path",
+			description = "Image path for Theatre of Blood puzzle",
+			hidden = true
+	)
+	default String theatreImagePath()
+	{
+		return "";
+	}
 }

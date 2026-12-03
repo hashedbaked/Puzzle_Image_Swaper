@@ -15,14 +15,26 @@ public final class PuzzleProfileRegistry
 
     public static final int TILE_COUNT_NO_BLANK = 24;
 
+    // Tree, Troll, Castle Puzzles
     private static final PuzzleProfile TREE = profileFromRange("TREE", 4156, 4179);
     private static final PuzzleProfile TROLL = profileFromRange("TROLL", 4180, 4203);
     private static final PuzzleProfile CASTLE = profileFromRange("CASTLE", 3413, 3436);
+    // Cerberus, Gnome Child, Zulrah Puzzles
+    // TODO: Implement puzzles when acquired
+    // Theatre of Blood Puzzle
+    private static final PuzzleProfile THEATRE = profileFromIds("THEATRE",
+            37000, 36990, 37003, 37007, 36991,
+            36994, 29683, 37005, 37010, 37001,
+            36995, 37009, 37002, 36997, 37004,
+            37006, 37011, 36998, 36999, 37008,
+            36993, 36996, 31559, 36992
+    );
 
     private static final List<PuzzleProfile> PROFILES = Arrays.asList(
             TREE,
             TROLL,
-            CASTLE
+            CASTLE,
+            THEATRE
     );
 
     public static List<PuzzleProfile> all()
@@ -73,6 +85,9 @@ public final class PuzzleProfileRegistry
         return null;
     }
 
+    // Builds a profile for puzzles whose piece IDs form a contiguous range.
+    // IDs are assigned tile indices in ascending order, so use this only when
+    // that order matches the puzzle's solved tile order.
     private static PuzzleProfile profileFromRange(String name, int minInclusive, int maxInclusive)
     {
         Map<Integer, Integer> map = new HashMap<>();
@@ -85,6 +100,24 @@ public final class PuzzleProfileRegistry
         if (map.size() != TILE_COUNT_NO_BLANK)
         {
             log.warn("Profile {} has {} ids, expected {}", name, map.size(), TILE_COUNT_NO_BLANK);
+        }
+
+        return new PuzzleProfile(name, map);
+    }
+
+    // Builds a profile from explicit model IDs in solved tile order.
+    // Use for puzzles with nonconsecutive IDs. Each ID's position in the arguments becomes its tile index.
+    private static PuzzleProfile profileFromIds(String name, int... modelIds)
+    {
+        Map<Integer, Integer> map = new HashMap<>();
+        for (int tileIndex = 0; tileIndex < modelIds.length; tileIndex++)
+        {
+            map.put(modelIds[tileIndex], tileIndex);
+        }
+
+        if (map.size() != TILE_COUNT_NO_BLANK)
+        {
+            log.warn("Profile {} has {} unique ids, expected {}", name, map.size(), TILE_COUNT_NO_BLANK);
         }
 
         return new PuzzleProfile(name, map);
