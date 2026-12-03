@@ -280,6 +280,14 @@ public class PuzzleImageSwaperPlugin extends Plugin
 				return p;
 			}
 		}
+		else if ("CERBERUS".equalsIgnoreCase(profileName))
+		{
+			String p = config.cerberusImagePath();
+			if (p != null && !p.trim().isEmpty())
+			{
+				return p;
+			}
+		}
 		else if ("THEATRE".equalsIgnoreCase(profileName))
 		{
 			String p = config.theatreImagePath();
