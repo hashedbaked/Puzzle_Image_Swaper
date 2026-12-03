@@ -81,6 +81,17 @@ public interface PuzzleImageSwaperConfig extends Config
 	}
 
 	@ConfigItem(
+			keyName = "cerberusImagePath",
+			name = "Cerberus image path",
+			description = "Image path for Cerberus puzzle",
+			hidden = true
+	)
+	default String cerberusImagePath()
+	{
+		return "";
+	}
+
+	@ConfigItem(
 			keyName = "theatreImagePath",
 			name = "Theatre image path",
 			description = "Image path for Theatre of Blood puzzle",

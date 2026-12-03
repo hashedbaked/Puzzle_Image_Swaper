@@ -51,6 +51,9 @@ public class PuzzleImageSwaperPanel extends PluginPanel
     private final JButton chooseCastleButton = new JButton("Choose Castle image...");
     private final JTextArea castlePathArea = createPathArea();
 
+    private final JButton chooseCerberusButton = new JButton("Choose Cerberus image...");
+    private final JTextArea cerberusPathArea = createPathArea();
+
     private final JButton chooseTheatreButton = new JButton("Choose Theatre image...");
     private final JTextArea theatrePathArea = createPathArea();
 
@@ -88,6 +91,7 @@ public class PuzzleImageSwaperPanel extends PluginPanel
         chooseTreeButton.addActionListener(e -> chooseAndSave("treeImagePath"));
         chooseTrollButton.addActionListener(e -> chooseAndSave("trollImagePath"));
         chooseCastleButton.addActionListener(e -> chooseAndSave("castleImagePath"));
+        chooseCerberusButton.addActionListener(e -> chooseAndSave("cerberusImagePath"));
         chooseTheatreButton.addActionListener(e -> chooseAndSave("theatreImagePath"));
 
         // Top controls
@@ -136,6 +140,12 @@ public class PuzzleImageSwaperPanel extends PluginPanel
         content.add(Box.createVerticalStrut(GAP_XS));
         content.add(fullWidth(wrapArea(castlePathArea, PATH_BOX_HEIGHT)));
 
+        content.add(leftLabel("Cerberus puzzle:"));
+        content.add(Box.createVerticalStrut(GAP_XS));
+        content.add(fullWidth(chooseCerberusButton));
+        content.add(Box.createVerticalStrut(GAP_XS));
+        content.add(fullWidth(wrapArea(cerberusPathArea, PATH_BOX_HEIGHT)));
+
         content.add(leftLabel("Theatre of Blood puzzle:"));
         content.add(Box.createVerticalStrut(GAP_XS));
         content.add(fullWidth(chooseTheatreButton));
@@ -162,6 +172,7 @@ public class PuzzleImageSwaperPanel extends PluginPanel
         setPathArea(treePathArea, getString("treeImagePath"));
         setPathArea(trollPathArea, getString("trollImagePath"));
         setPathArea(castlePathArea, getString("castleImagePath"));
+        setPathArea(cerberusPathArea, getString("cerberusImagePath"));
         setPathArea(theatrePathArea, getString("theatreImagePath"));
     }
 
@@ -184,6 +195,9 @@ public class PuzzleImageSwaperPanel extends PluginPanel
 
         chooseCastleButton.setEnabled(!useGlobal);
         castlePathArea.setEnabled(!useGlobal);
+
+        chooseCerberusButton.setEnabled(!useGlobal);
+        cerberusPathArea.setEnabled(!useGlobal);
 
         chooseTheatreButton.setEnabled(!useGlobal);
         theatrePathArea.setEnabled(!useGlobal);
