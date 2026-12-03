@@ -18,6 +18,7 @@ public final class PuzzleProfileImageKeys
             case "TREE": return "treeImagePath";
             case "TROLL": return "trollImagePath";
             case "CASTLE": return "castleImagePath";
+            case "THEATRE": return "theatreImagePath";
             default: return KEY_GLOBAL_IMAGE_PATH; // fallback for unknown profiles
         }
     }

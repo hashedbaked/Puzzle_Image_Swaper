@@ -51,6 +51,9 @@ public class PuzzleImageSwaperPanel extends PluginPanel
     private final JButton chooseCastleButton = new JButton("Choose Castle image...");
     private final JTextArea castlePathArea = createPathArea();
 
+    private final JButton chooseTheatreButton = new JButton("Choose Theatre image...");
+    private final JTextArea theatrePathArea = createPathArea();
+
     public PuzzleImageSwaperPanel(ConfigManager configManager)
     {
         this.configManager = configManager;
@@ -85,6 +88,7 @@ public class PuzzleImageSwaperPanel extends PluginPanel
         chooseTreeButton.addActionListener(e -> chooseAndSave("treeImagePath"));
         chooseTrollButton.addActionListener(e -> chooseAndSave("trollImagePath"));
         chooseCastleButton.addActionListener(e -> chooseAndSave("castleImagePath"));
+        chooseTheatreButton.addActionListener(e -> chooseAndSave("theatreImagePath"));
 
         // Top controls
         content.add(enabledCheck);
@@ -132,6 +136,12 @@ public class PuzzleImageSwaperPanel extends PluginPanel
         content.add(Box.createVerticalStrut(GAP_XS));
         content.add(fullWidth(wrapArea(castlePathArea, PATH_BOX_HEIGHT)));
 
+        content.add(leftLabel("Theatre of Blood puzzle:"));
+        content.add(Box.createVerticalStrut(GAP_XS));
+        content.add(fullWidth(chooseTheatreButton));
+        content.add(Box.createVerticalStrut(GAP_XS));
+        content.add(fullWidth(wrapArea(theatrePathArea, PATH_BOX_HEIGHT)));
+
         content.add(Box.createVerticalGlue());
 
         add(content, BorderLayout.CENTER);
@@ -152,6 +162,7 @@ public class PuzzleImageSwaperPanel extends PluginPanel
         setPathArea(treePathArea, getString("treeImagePath"));
         setPathArea(trollPathArea, getString("trollImagePath"));
         setPathArea(castlePathArea, getString("castleImagePath"));
+        setPathArea(theatrePathArea, getString("theatreImagePath"));
     }
 
     private void refreshUiState()
@@ -173,6 +184,9 @@ public class PuzzleImageSwaperPanel extends PluginPanel
 
         chooseCastleButton.setEnabled(!useGlobal);
         castlePathArea.setEnabled(!useGlobal);
+
+        chooseTheatreButton.setEnabled(!useGlobal);
+        theatrePathArea.setEnabled(!useGlobal);
     }
 
     private void chooseAndSave(String configKey)
