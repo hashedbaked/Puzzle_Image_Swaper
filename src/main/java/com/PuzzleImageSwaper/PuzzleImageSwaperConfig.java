@@ -92,6 +92,17 @@ public interface PuzzleImageSwaperConfig extends Config
 	}
 
 	@ConfigItem(
+			keyName = "gnomeImagePath",
+			name = "Gnome Child image path",
+			description = "Image path for Gnome Child puzzle",
+			hidden = true
+	)
+	default String gnomeImagePath()
+	{
+		return "";
+	}
+
+	@ConfigItem(
 			keyName = "theatreImagePath",
 			name = "Theatre image path",
 			description = "Image path for Theatre of Blood puzzle",

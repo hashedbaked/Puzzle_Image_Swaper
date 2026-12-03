@@ -28,6 +28,13 @@ public final class PuzzleProfileRegistry
             31720, 31722, 31733, 31718, 31735,
             31719, 31737, 31717, 31726
     );
+    private static final PuzzleProfile GNOME = profileFromIds("GNOME",
+            31692, 31693, 31698, 31690, 31708,
+            31709, 31701, 31704, 31699, 31695,
+            31705, 31696, 31710, 31712, 31694,
+            31697, 31703, 31702, 31706, 31700,
+            31711, 31691, 31714, 31713
+    );
     // Theatre of Blood Puzzle
     private static final PuzzleProfile THEATRE = profileFromIds("THEATRE",
             37000, 36990, 37003, 37007, 36991,
@@ -42,6 +49,7 @@ public final class PuzzleProfileRegistry
             TROLL,
             CASTLE,
             CERBERUS,
+            GNOME,
             THEATRE
     );
 
