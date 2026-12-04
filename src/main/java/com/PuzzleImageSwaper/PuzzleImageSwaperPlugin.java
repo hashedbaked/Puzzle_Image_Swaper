@@ -24,6 +24,7 @@ import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.OptionalInt;
 
 /**
  * PuzzleImageSwaperPlugin
@@ -163,11 +164,11 @@ public class PuzzleImageSwaperPlugin extends Plugin
 	 * Profile-based deterministic mapping:
 	 * modelId -> tileIndex 0..23; returns -1 if unknown.
 	 */
-	public int mapModelIdToTileIndex(int modelId)
+	public OptionalInt mapModelIdToTileIndex(int modelId)
 	{
 		if (activeProfile == null)
 		{
-			return -1;
+			return OptionalInt.empty();
 		}
 		return activeProfile.mapModelIdToTileIndex(modelId);
 	}
@@ -360,7 +361,7 @@ public class PuzzleImageSwaperPlugin extends Plugin
 						f, TARGET_IMAGE_SIZE, PUZZLE_SIZE, PUZZLE_SIZE, GIF_MAX_FRAMES
 				);
 
-				if (anim == null || anim.getFrameCount() == 0)
+				if (anim.getFrameCount() == 0)
 				{
 					log.warn("GIF decoded but no frames: {}", f.getAbsolutePath());
 					splitTiles = null;

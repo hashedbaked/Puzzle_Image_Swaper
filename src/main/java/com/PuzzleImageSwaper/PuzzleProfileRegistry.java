@@ -122,7 +122,14 @@ public final class PuzzleProfileRegistry
 
         if (map.size() != TILE_COUNT_NO_BLANK)
         {
-            log.warn("Profile {} has {} ids, expected {}", name, map.size(), TILE_COUNT_NO_BLANK);
+            log.warn(
+                    "Range profile {} generated {} ids from {}–{}, expected {}",
+                    name,
+                    map.size(),
+                    minInclusive,
+                    maxInclusive,
+                    TILE_COUNT_NO_BLANK
+            );
         }
 
         return new PuzzleProfile(name, map);
@@ -138,10 +145,13 @@ public final class PuzzleProfileRegistry
             map.put(modelIds[tileIndex], tileIndex);
         }
 
-        if (map.size() != TILE_COUNT_NO_BLANK)
-        {
-            log.warn("Profile {} has {} unique ids, expected {}", name, map.size(), TILE_COUNT_NO_BLANK);
-        }
+        log.warn(
+                "Explicit-ID profile {} supplied {} ids; {} are unique, expected {}",
+                name,
+                modelIds.length,
+                map.size(),
+                TILE_COUNT_NO_BLANK
+        );
 
         return new PuzzleProfile(name, map);
     }

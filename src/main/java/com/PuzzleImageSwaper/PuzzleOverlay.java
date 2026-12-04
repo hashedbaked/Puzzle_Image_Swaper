@@ -13,6 +13,7 @@ import java.awt.Rectangle;
 import java.awt.RenderingHints;
 import java.awt.image.BufferedImage;
 import java.util.Map;
+import java.util.OptionalInt;
 
 /**
  * PuzzleOverlay
@@ -97,11 +98,17 @@ public class PuzzleOverlay extends Overlay
                 continue;
             }
 
+            OptionalInt mappedTileIndex = plugin.mapModelIdToTileIndex(modelId);
+            if (!mappedTileIndex.isPresent())
+            {
+                continue;
+            }
+
             // Deterministic mapping to a tile index in our custom image (0..23).
-            int tileIndex = plugin.mapModelIdToTileIndex(modelId);
+            int tileIndex = mappedTileIndex.getAsInt();
 
             // Skip invalid mapping and explicitly never draw the reserved blank tile (24).
-            if (tileIndex < 0 || tileIndex >= tiles.length || tileIndex == BLANK_TILE_INDEX)
+            if (tileIndex >= tiles.length || tileIndex == BLANK_TILE_INDEX)
             {
                 continue;
             }
