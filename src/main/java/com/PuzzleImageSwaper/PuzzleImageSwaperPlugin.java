@@ -236,12 +236,50 @@ public class PuzzleImageSwaperPlugin extends Plugin
 			return;
 		}
 
-		reloadUserImage();
-
 		if (panel != null)
 		{
 			panel.refreshCurrentPath();
 		}
+
+		if (!isImageConfigKey(e.getKey()))
+		{
+			return;
+		}
+
+		if (!config.pluginEnabled())
+		{
+			clearLoadedImage();
+			return;
+		}
+
+		reloadUserImage();
+	}
+
+	private static boolean isImageConfigKey(String key)
+	{
+		return "pluginEnabled".equals(key)
+				|| "useGlobalImage".equals(key)
+				|| "imagePath".equals(key)
+				|| "treeImagePath".equals(key)
+				|| "trollImagePath".equals(key)
+				|| "castleImagePath".equals(key)
+				|| "cerberusImagePath".equals(key)
+				|| "gnomeImagePath".equals(key)
+				|| "zulrahImagePath".equals(key)
+				|| "theatreImagePath".equals(key);
+	}
+
+	private void clearLoadedImage()
+	{
+		splitTiles = null;
+		gifAnimation = null;
+		lastGifFrameIndex = -1;
+		gifStartTimeMs = 0L;
+
+		puzzleOverlay.setTiles(null);
+
+		lastResolvedImagePath = null;
+		lastLoadedProfileName = null;
 	}
 
 	/**
@@ -251,71 +289,25 @@ public class PuzzleImageSwaperPlugin extends Plugin
 	 */
 	private String resolveActiveImagePath()
 	{
-		if (config.useGlobalImage())
-		{
-			return config.imagePath();
-		}
+		Map<String, String> profilePaths = new HashMap<>();
+		profilePaths.put("TREE", config.treeImagePath());
+		profilePaths.put("TROLL", config.trollImagePath());
+		profilePaths.put("CASTLE", config.castleImagePath());
+		profilePaths.put("CERBERUS", config.cerberusImagePath());
+		profilePaths.put("GNOME", config.gnomeImagePath());
+		profilePaths.put("ZULRAH", config.zulrahImagePath());
+		profilePaths.put("THEATRE", config.theatreImagePath());
 
-		String profileName = activeProfile == null ? null : activeProfile.getName();
-		if ("TREE".equalsIgnoreCase(profileName))
-		{
-			String p = config.treeImagePath();
-			if (p != null && !p.trim().isEmpty())
-			{
-				return p;
-			}
-		}
-		else if ("TROLL".equalsIgnoreCase(profileName))
-		{
-			String p = config.trollImagePath();
-			if (p != null && !p.trim().isEmpty())
-			{
-				return p;
-			}
-		}
-		else if ("CASTLE".equalsIgnoreCase(profileName))
-		{
-			String p = config.castleImagePath();
-			if (p != null && !p.trim().isEmpty())
-			{
-				return p;
-			}
-		}
-		else if ("CERBERUS".equalsIgnoreCase(profileName))
-		{
-			String p = config.cerberusImagePath();
-			if (p != null && !p.trim().isEmpty())
-			{
-				return p;
-			}
-		}
-		else if ("GNOME".equalsIgnoreCase(profileName))
-		{
-			String p = config.gnomeImagePath();
-			if (p != null && !p.trim().isEmpty())
-			{
-				return p;
-			}
-		}
-		else if ("ZULRAH".equalsIgnoreCase(profileName))
-		{
-			String p = config.zulrahImagePath();
-			if (p != null && !p.trim().isEmpty())
-			{
-				return p;
-			}
-		}
-		else if ("THEATRE".equalsIgnoreCase(profileName))
-		{
-			String p = config.theatreImagePath();
-			if (p != null && !p.trim().isEmpty())
-			{
-				return p;
-			}
-		}
+		String profileName = activeProfile == null
+				? null
+				: activeProfile.getName();
 
-		// Fallback to global image path if per-profile is missing or unknown.
-		return config.imagePath();
+		return PuzzleImagePathResolver.resolve(
+				config.useGlobalImage(),
+				profileName,
+				config.imagePath(),
+				profilePaths
+		);
 	}
 
 	private void reloadUserImage()
