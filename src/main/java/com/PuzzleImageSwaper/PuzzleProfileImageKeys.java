@@ -20,6 +20,7 @@ public final class PuzzleProfileImageKeys
             case "CASTLE": return "castleImagePath";
             case "CERBERUS": return "cerberusImagePath";
             case "GNOME": return "gnomeImagePath";
+            case "ZULRAH": return "zulrahImagePath";
             case "THEATRE": return "theatreImagePath";
             default: return KEY_GLOBAL_IMAGE_PATH; // fallback for unknown profiles
         }
