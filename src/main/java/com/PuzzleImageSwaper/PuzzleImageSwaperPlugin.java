@@ -141,6 +141,17 @@ public class PuzzleImageSwaperPlugin extends Plugin
 	 */
 	private final int[] modelIdAtCell = new int[TILE_COUNT];
 
+	/**
+	 * Original puzzle widget state captured before the plugin modifies it.
+	 * Stored because closing or disabling the plugin should restore RuneLite's
+	 * visuals instead of just removing the custom overlay.
+	 */
+	private final boolean[] originalType6Hidden = new boolean[24];
+	private final boolean[] type6StateCaptured = new boolean[24];
+
+	private final int[] originalType4SpriteIds = new int[25];
+	private final boolean[] type4StateCaptured = new boolean[25];
+
 	public Map<Integer, Rectangle> getCellBounds()
 	{
 		return Collections.unmodifiableMap(cellBounds);
@@ -199,13 +210,22 @@ public class PuzzleImageSwaperPlugin extends Plugin
 		lastResolvedImagePath = null;
 		lastUseGlobalImage = config.useGlobalImage();
 
-		reloadUserImage();
+		if (config.pluginEnabled() && config.useGlobalImage())
+		{
+			reloadUserImage();
+		}
+		else
+		{
+			clearLoadedImage();
+		}
 	}
 
 	@Override
 	protected void shutDown()
 	{
 		log.debug("PuzzleImageSwaper stopped!");
+
+		restorePuzzleWidgetState();
 
 		if (navButton != null)
 		{
@@ -216,16 +236,12 @@ public class PuzzleImageSwaperPlugin extends Plugin
 
 		overlayManager.remove(puzzleOverlay);
 
-		splitTiles = null;
-		gifAnimation = null;
+		clearLoadedImage();
 		activeProfile = null;
-		puzzleOverlay.setTiles(null);
-
-		lastLoadedProfileName = null;
-		lastResolvedImagePath = null;
 
 		cellBounds.clear();
 		Arrays.fill(modelIdAtCell, -1);
+		resetCapturedWidgetState();
 	}
 
 	@Subscribe
@@ -248,11 +264,19 @@ public class PuzzleImageSwaperPlugin extends Plugin
 
 		if (!config.pluginEnabled())
 		{
+			restorePuzzleWidgetState();
 			clearLoadedImage();
 			return;
 		}
 
-		reloadUserImage();
+		if (config.useGlobalImage() || activeProfile != null)
+		{
+			reloadUserImage();
+		}
+		else
+		{
+			clearLoadedImage();
+		}
 	}
 
 	private static boolean isImageConfigKey(String key)
@@ -417,6 +441,7 @@ public class PuzzleImageSwaperPlugin extends Plugin
 			cellBounds.clear();
 			Arrays.fill(modelIdAtCell, -1);
 			activeProfile = null;
+			resetCapturedWidgetState();
 			return;
 		}
 
@@ -452,7 +477,8 @@ public class PuzzleImageSwaperPlugin extends Plugin
 		// If plugin globally disabled from panel/config, always show default visuals.
 		if (!config.pluginEnabled())
 		{
-			hideType6(children, false);
+			restorePuzzleWidgetState();
+			clearLoadedImage();
 			return;
 		}
 
@@ -478,7 +504,7 @@ public class PuzzleImageSwaperPlugin extends Plugin
 		}
 		else
 		{
-			hideType6(children, false);
+			restorePuzzleWidgetState();
 		}
 	}
 
@@ -537,27 +563,110 @@ public class PuzzleImageSwaperPlugin extends Plugin
 
 	private void hideType6(Widget[] children, boolean hidden)
 	{
+		captureOriginalWidgetState(children);
+
 		for (int i = 25; i < Math.min(49, children.length); i++)
 		{
-			Widget w = children[i];
-			if (w != null)
+			Widget widget = children[i];
+			if (widget != null)
 			{
-				w.setHidden(hidden);
+				widget.setHidden(hidden);
 			}
 		}
 	}
 
 	private void hideSpritesOnType4(Widget[] children)
 	{
+		captureOriginalWidgetState(children);
+
 		int max = Math.min(children.length, 25);
 		for (int i = 0; i < max; i++)
 		{
-			Widget w = children[i];
-			if (w != null)
+			Widget widget = children[i];
+			if (widget != null)
 			{
-				w.setSpriteId(-1);
+				widget.setSpriteId(-1);
 			}
 		}
+	}
+
+	/**
+	 * Capture a puzzle widget's original state before the plugin hides or
+	 * removes its visuals. The captured state is reused when the plugin is
+	 * disabled or shut down, or while waiting for a valid custom image.
+	 */
+	private void captureOriginalWidgetState(Widget[] children)
+	{
+		for (int i = 25; i < Math.min(49, children.length); i++)
+		{
+			Widget widget = children[i];
+			int capturedIndex = i - 25;
+
+			if (widget != null && !type6StateCaptured[capturedIndex])
+			{
+				originalType6Hidden[capturedIndex] = widget.isHidden();
+				type6StateCaptured[capturedIndex] = true;
+			}
+		}
+
+		for (int i = 0; i < Math.min(25, children.length); i++)
+		{
+			Widget widget = children[i];
+
+			if (widget != null && !type4StateCaptured[i])
+			{
+				originalType4SpriteIds[i] = widget.getSpriteId();
+				type4StateCaptured[i] = true;
+			}
+		}
+	}
+
+	/**
+	 * Restore original visibility and sprite state for the current puzzle
+	 * widgets. If a new puzzle is encountered, resetCapturedWidgetState()
+	 * should be called first so its original values are captured separately.
+	 */
+	private void restorePuzzleWidgetState()
+	{
+		Widget pieces = client == null
+				? null
+				: client.getWidget(PUZZLE_GROUP_ID, PIECES_CHILD_ID);
+
+		if (pieces == null || pieces.getChildren() == null)
+		{
+			return;
+		}
+
+		Widget[] children = pieces.getChildren();
+
+		for (int i = 25; i < Math.min(49, children.length); i++)
+		{
+			Widget widget = children[i];
+			int capturedIndex = i - 25;
+
+			if (widget != null && type6StateCaptured[capturedIndex])
+			{
+				widget.setHidden(originalType6Hidden[capturedIndex]);
+			}
+		}
+
+		for (int i = 0; i < Math.min(25, children.length); i++)
+		{
+			Widget widget = children[i];
+
+			if (widget != null && type4StateCaptured[i])
+			{
+				widget.setSpriteId(originalType4SpriteIds[i]);
+			}
+		}
+	}
+
+	private void resetCapturedWidgetState()
+	{
+		Arrays.fill(type6StateCaptured, false);
+		Arrays.fill(originalType6Hidden, false);
+		Arrays.fill(type4StateCaptured, false);
+		Arrays.fill(originalType4SpriteIds, -1);
 	}
 
 	private void advanceGifFrameIfNeeded()
