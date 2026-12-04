@@ -20,7 +20,6 @@ public final class PuzzleProfileRegistry
     private static final PuzzleProfile TROLL = profileFromRange("TROLL", 4180, 4203);
     private static final PuzzleProfile CASTLE = profileFromRange("CASTLE", 3413, 3436);
     // Cerberus, Gnome Child, Zulrah Puzzles
-    // TODO: Implement puzzles when acquired
     private static final PuzzleProfile CERBERUS = profileFromIds("CERBERUS",
             31723, 31724, 31725, 31721, 31738,
             31715, 31716, 31732, 31730, 31734,
@@ -34,6 +33,13 @@ public final class PuzzleProfileRegistry
             31705, 31696, 31710, 31712, 31694,
             31697, 31703, 31702, 31706, 31700,
             31711, 31691, 31714, 31713
+    );
+    private static final PuzzleProfile ZULRAH = profileFromIds("ZULRAH",
+            31686, 31677, 31681, 31682, 31689,
+            31670, 31683, 31671, 31679, 31665,
+            31672, 31684, 31669, 31687, 31688,
+            31680, 31678, 31668, 31676, 31675,
+            31666, 31667, 31685, 31674
     );
     // Theatre of Blood Puzzle
     private static final PuzzleProfile THEATRE = profileFromIds("THEATRE",
@@ -50,6 +56,7 @@ public final class PuzzleProfileRegistry
             CASTLE,
             CERBERUS,
             GNOME,
+            ZULRAH,
             THEATRE
     );
 

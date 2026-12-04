@@ -103,6 +103,17 @@ public interface PuzzleImageSwaperConfig extends Config
 	}
 
 	@ConfigItem(
+			keyName = "zulrahImagePath",
+			name = "Zulrah image path",
+			description = "Image path for Zulrah puzzle",
+			hidden = true
+	)
+	default String zulrahImagePath()
+	{
+		return "";
+	}
+
+	@ConfigItem(
 			keyName = "theatreImagePath",
 			name = "Theatre image path",
 			description = "Image path for Theatre of Blood puzzle",

@@ -296,6 +296,14 @@ public class PuzzleImageSwaperPlugin extends Plugin
 				return p;
 			}
 		}
+		else if ("ZULRAH".equalsIgnoreCase(profileName))
+		{
+			String p = config.zulrahImagePath();
+			if (p != null && !p.trim().isEmpty())
+			{
+				return p;
+			}
+		}
 		else if ("THEATRE".equalsIgnoreCase(profileName))
 		{
 			String p = config.theatreImagePath();
