@@ -288,6 +288,14 @@ public class PuzzleImageSwaperPlugin extends Plugin
 				return p;
 			}
 		}
+		else if ("GNOME".equalsIgnoreCase(profileName))
+		{
+			String p = config.gnomeImagePath();
+			if (p != null && !p.trim().isEmpty())
+			{
+				return p;
+			}
+		}
 		else if ("THEATRE".equalsIgnoreCase(profileName))
 		{
 			String p = config.theatreImagePath();
