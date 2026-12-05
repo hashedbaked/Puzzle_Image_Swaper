@@ -1,6 +1,5 @@
 package com.PuzzleImageSwaper;
 
-import net.runelite.api.Client;
 import net.runelite.client.ui.overlay.Overlay;
 import net.runelite.client.ui.overlay.OverlayLayer;
 import net.runelite.client.ui.overlay.OverlayPosition;
@@ -13,6 +12,7 @@ import java.awt.Rectangle;
 import java.awt.RenderingHints;
 import java.awt.image.BufferedImage;
 import java.util.Map;
+import java.util.OptionalInt;
 
 /**
  * PuzzleOverlay
@@ -42,7 +42,7 @@ public class PuzzleOverlay extends Overlay
     private BufferedImage[] tiles;
 
     @Inject
-    public PuzzleOverlay(Client client, PuzzleImageSwaperConfig config, PuzzleImageSwaperPlugin plugin)
+    public PuzzleOverlay(PuzzleImageSwaperConfig config, PuzzleImageSwaperPlugin plugin)
     {
         this.config = config;
         this.plugin = plugin;
@@ -59,54 +59,96 @@ public class PuzzleOverlay extends Overlay
     @Override
     public Dimension render(Graphics2D graphics)
     {
-        // Only draw when enabled full set of 25 tiles available.
+        // Do not render unless the plugin is enabled and a complete 5x5 tile set
+        // is available. The 25th tile is reserved as the blank tile.
         if (!config.pluginEnabled() || tiles == null || tiles.length < TILE_COUNT)
         {
             return null;
         }
 
-        // Bounds come from plugin each tick.
+        // The plugin derives these bounds from the puzzle's interactive widget
+        // layer. If the board is not visible or has not been mapped yet, there
+        // is no valid screen region into which custom tiles can be drawn.
         Map<Integer, Rectangle> cellBounds = plugin.getCellBounds();
         if (cellBounds == null || cellBounds.isEmpty())
         {
             return null;
         }
 
-        graphics.setRenderingHint(
-                RenderingHints.KEY_INTERPOLATION,
-                RenderingHints.VALUE_INTERPOLATION_NEAREST_NEIGHBOR
-        );
+        // Snapshot the current frame because GIF state may replace the tile array
+        // between client ticks. Drawing the frame snapshot keeps this render call
+        // consistent until it finishes.
+        BufferedImage[] currentTiles = tiles;
 
-        for (int cellIndex = 0; cellIndex < TILE_COUNT; cellIndex++)
+        // Use a separate graphics context so interpolation/color settings changed
+        // by this overlay do not affect later RuneLite overlays or widgets.
+        Graphics2D drawGraphics = (Graphics2D) graphics.create();
+        try
         {
-            Rectangle b = cellBounds.get(cellIndex);
-            if (b == null || b.width <= 0 || b.height <= 0 || b.x < 0 || b.y < 0)
+            drawGraphics.setRenderingHint(
+                    RenderingHints.KEY_INTERPOLATION,
+                    RenderingHints.VALUE_INTERPOLATION_NEAREST_NEIGHBOR
+            );
+
+            for (int cellIndex = 0; cellIndex < TILE_COUNT; cellIndex++)
             {
-                continue;
+                Rectangle b = cellBounds.get(cellIndex);
+                if (b == null || b.width <= 0 || b.height <= 0)
+                {
+                    continue;
+                }
+
+                // Model IDs identify the logical puzzle piece currently occupying
+                // this screen cell. Negative IDs indicate the board's blank cell.
+                int modelId = plugin.getModelIdAtCell(cellIndex);
+
+                if (modelId < 0)
+                {
+                    // Draw a consistent background beneath the missing piece instead
+                    // of showing a tile from the custom image.
+                    drawGraphics.setColor(BLANK_COLOR);
+                    drawGraphics.fillRect(b.x, b.y, b.width, b.height);
+                    continue;
+                }
+
+                // Convert the visual model ID into this puzzle profile's stable
+                // custom-image tile index.
+                OptionalInt mappedTileIndex = plugin.mapModelIdToTileIndex(modelId);
+                if (!mappedTileIndex.isPresent())
+                {
+                    continue;
+                }
+
+                int tileIndex = mappedTileIndex.getAsInt();
+
+                // Ignore unknown mappings and missing tiles. Tile 24 is reserved
+                // for the blank and must never be displayed on a piece.
+                if (tileIndex < 0
+                        || tileIndex >= currentTiles.length
+                        || tileIndex == BLANK_TILE_INDEX
+                        || currentTiles[tileIndex] == null)
+                {
+                    continue;
+                }
+
+                // The destination bounds handle scaling and screen placement.
+                // If a cell is partially off-screen, Graphics2D clipping
+                // draws only the visible portion.
+                drawGraphics.drawImage(
+                        currentTiles[tileIndex],
+                        b.x,
+                        b.y,
+                        b.width,
+                        b.height,
+                        null
+                );
             }
-
-            // Use modelIdAtCell to determine which logical piece is currently in each board cell.
-            // The blank cell has modelId < 0.
-            int modelId = plugin.getModelIdAtCell(cellIndex);
-
-            // Blank cell: paint background and skip drawing any image tile.
-            if (modelId < 0)
-            {
-                graphics.setColor(BLANK_COLOR);
-                graphics.fillRect(b.x, b.y, b.width, b.height);
-                continue;
-            }
-
-            // Deterministic mapping to a tile index in our custom image (0..23).
-            int tileIndex = plugin.mapModelIdToTileIndex(modelId);
-
-            // Skip invalid mapping and explicitly never draw the reserved blank tile (24).
-            if (tileIndex < 0 || tileIndex >= tiles.length || tileIndex == BLANK_TILE_INDEX)
-            {
-                continue;
-            }
-
-            graphics.drawImage(tiles[tileIndex], b.x, b.y, b.width, b.height, null);
+        }
+        finally
+        {
+            // Always release the child graphics context, including if drawing
+            // throws or an unexpected image error occurs.
+            drawGraphics.dispose();
         }
 
         return null;

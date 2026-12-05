@@ -2,7 +2,14 @@ package com.PuzzleImageSwaper;
 
 import lombok.extern.slf4j.Slf4j;
 
-import java.util.*;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
 
 /**
  * Registry of known puzzle profiles.
@@ -50,7 +57,8 @@ public final class PuzzleProfileRegistry
             36993, 36996, 31559, 36992
     );
 
-    private static final List<PuzzleProfile> PROFILES = Arrays.asList(
+    private static final List<PuzzleProfile> PROFILES =
+            Collections.unmodifiableList(Arrays.asList(
             TREE,
             TROLL,
             CASTLE,
@@ -58,54 +66,69 @@ public final class PuzzleProfileRegistry
             GNOME,
             ZULRAH,
             THEATRE
-    );
+    ));
 
     public static List<PuzzleProfile> all()
     {
         return PROFILES;
     }
 
+    // Detect a profile only when all 24 visible pieces are distinct and belong
+    // to exactly one registered profile. Partial or ambiguous boards are unknown.
     public static PuzzleProfile detectProfile(int[] modelIdAtCell)
     {
-        if (modelIdAtCell == null || modelIdAtCell.length == 0)
+        if (modelIdAtCell == null)
         {
             return null;
         }
 
-        Map<PuzzleProfile, Integer> hits = new HashMap<>();
+        int visibleCount = 0;
+        Set<Integer> visibleModelIds = new HashSet<>();
 
         for (int modelId : modelIdAtCell)
         {
-            if (modelId < 0) continue; // blank
-
-            for (PuzzleProfile p : PROFILES)
+            if (modelId < 0)
             {
-                if (p.containsModelId(modelId))
+                continue;
+            }
+
+            visibleCount++;
+            if (!visibleModelIds.add(modelId))
+            {
+                return null;
+            }
+        }
+
+        if (visibleCount != TILE_COUNT_NO_BLANK)
+        {
+            return null;
+        }
+
+        PuzzleProfile match = null;
+
+        for (PuzzleProfile profile : PROFILES)
+        {
+            int hits = 0;
+            for (int modelId : visibleModelIds)
+            {
+                if (profile.containsModelId(modelId))
                 {
-                    hits.merge(p, 1, Integer::sum);
+                    hits++;
                 }
             }
-        }
 
-        PuzzleProfile best = null;
-        int bestHits = 0;
-        for (Map.Entry<PuzzleProfile, Integer> e : hits.entrySet())
-        {
-            if (e.getValue() > bestHits)
+            if (hits == TILE_COUNT_NO_BLANK)
             {
-                best = e.getKey();
-                bestHits = e.getValue();
+                if (match != null)
+                {
+                    // More than one profile matches: do not choose arbitrarily.
+                    return null;
+                }
+                match = profile;
             }
         }
 
-        // Require all visible pieces to belong to one known profile.
-        // Typical solved/active board has 24 visible model widgets.
-        if (best != null && bestHits >= TILE_COUNT_NO_BLANK)
-        {
-            return best;
-        }
-
-        return null;
+        return match;
     }
 
     // Builds a profile for puzzles whose piece IDs form a contiguous range.
@@ -113,16 +136,26 @@ public final class PuzzleProfileRegistry
     // that order matches the puzzle's solved tile order.
     private static PuzzleProfile profileFromRange(String name, int minInclusive, int maxInclusive)
     {
-        Map<Integer, Integer> map = new HashMap<>();
-        int idx = 0;
-        for (int modelId = minInclusive; modelId <= maxInclusive; modelId++)
+        long rangeSize = (long) maxInclusive - minInclusive + 1;
+        if (rangeSize != TILE_COUNT_NO_BLANK)
         {
-            map.put(modelId, idx++);
+            String message = String.format(
+                    "Range profile %s has %d IDs in range %d–%d; expected %d",
+                    name,
+                    rangeSize,
+                    minInclusive,
+                    maxInclusive,
+                    TILE_COUNT_NO_BLANK
+            );
+            log.warn(message);
+            throw new IllegalArgumentException(message);
         }
 
-        if (map.size() != TILE_COUNT_NO_BLANK)
+        Map<Integer, Integer> map = new HashMap<>();
+        int tileIndex = 0;
+        for (int modelId = minInclusive; modelId <= maxInclusive; modelId++)
         {
-            log.warn("Profile {} has {} ids, expected {}", name, map.size(), TILE_COUNT_NO_BLANK);
+            map.put(modelId, tileIndex++);
         }
 
         return new PuzzleProfile(name, map);
@@ -132,15 +165,35 @@ public final class PuzzleProfileRegistry
     // Use for puzzles with nonconsecutive IDs. Each ID's position in the arguments becomes its tile index.
     private static PuzzleProfile profileFromIds(String name, int... modelIds)
     {
-        Map<Integer, Integer> map = new HashMap<>();
-        for (int tileIndex = 0; tileIndex < modelIds.length; tileIndex++)
+        if (modelIds == null)
         {
-            map.put(modelIds[tileIndex], tileIndex);
+            String message = "Explicit-ID profile " + name + " received a null ID array";
+            log.warn(message);
+            throw new IllegalArgumentException(message);
         }
 
-        if (map.size() != TILE_COUNT_NO_BLANK)
+        Map<Integer, Integer> map = new HashMap<>();
+        Set<Integer> uniqueIds = new HashSet<>();
+
+        for (int tileIndex = 0; tileIndex < modelIds.length; tileIndex++)
         {
-            log.warn("Profile {} has {} unique ids, expected {}", name, map.size(), TILE_COUNT_NO_BLANK);
+            int modelId = modelIds[tileIndex];
+            uniqueIds.add(modelId);
+            map.put(modelId, tileIndex);
+        }
+
+        if (modelIds.length != TILE_COUNT_NO_BLANK
+                || uniqueIds.size() != TILE_COUNT_NO_BLANK)
+        {
+            String message = String.format(
+                    "Explicit-ID profile %s supplied %d IDs (%d unique); expected %d unique IDs",
+                    name,
+                    modelIds.length,
+                    uniqueIds.size(),
+                    TILE_COUNT_NO_BLANK
+            );
+            log.warn(message);
+            throw new IllegalArgumentException(message);
         }
 
         return new PuzzleProfile(name, map);

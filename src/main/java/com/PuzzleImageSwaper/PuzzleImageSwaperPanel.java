@@ -182,8 +182,8 @@ public class PuzzleImageSwaperPanel extends PluginPanel
 
     public void refreshCurrentPath()
     {
-        boolean enabled = getBool(PuzzleProfileImageKeys.KEY_PLUGIN_ENABLED, true);
-        boolean useGlobal = getBool(PuzzleProfileImageKeys.KEY_USE_GLOBAL_IMAGE, true);
+        boolean enabled = getBool(PuzzleProfileImageKeys.KEY_PLUGIN_ENABLED);
+        boolean useGlobal = getBool(PuzzleProfileImageKeys.KEY_USE_GLOBAL_IMAGE);
 
         enabledCheck.setSelected(enabled);
         useGlobalCheck.setSelected(useGlobal);
@@ -261,10 +261,13 @@ public class PuzzleImageSwaperPanel extends PluginPanel
         });
     }
 
-    private boolean getBool(String key, boolean def)
+    private boolean getBool(String key)
     {
-        String v = configManager.getConfiguration(PuzzleProfileImageKeys.CONFIG_GROUP, key);
-        return v == null ? def : Boolean.parseBoolean(v);
+        String v = configManager.getConfiguration(
+                PuzzleProfileImageKeys.CONFIG_GROUP,
+                key
+        );
+        return v == null || Boolean.parseBoolean(v);
     }
 
     private String getString(String key)
