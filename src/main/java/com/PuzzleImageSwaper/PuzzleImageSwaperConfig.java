@@ -7,6 +7,7 @@ import net.runelite.client.config.ConfigItem;
 /**
  * RuneLite plugin configuration interface.
  *
+ *
  * Notes:
  * - RuneLite stores config values by (group, keyName).
  * - This interface is used by ConfigManager to generate the config UI (checkboxes/text inputs).
